@@ -13,7 +13,7 @@
 ## 2. 初始化（只做一次）
 
 ```bash
-node scripts/dd.mjs config --base-url https://qianqianquege.com --channel <频道key> --sync-token <同步令牌>
+node scripts/dd.mjs config --base-url https://work.qianqianquege.com --channel <频道key> --sync-token <同步令牌>
 ```
 
 - 频道 key：6–40 位小写字母或数字。同一批文档共用一个频道。

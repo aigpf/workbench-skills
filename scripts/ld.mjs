@@ -191,7 +191,7 @@ function pushHint(r) {
   if (r.status === 401 || r.status === 403) {
     return '同步令牌不对：新设备用 node scripts/ld.mjs claim 自助领一个（会换新频道）；要沿用老频道就 config --sync-token <那台机器原来的令牌>，再重试'
   }
-  if (r.status === 404) return '推送路由不存在：确认 syncUrl 指到站点根（如 https://qianqianquege.com），不要带 /api'
+  if (r.status === 404) return '推送路由不存在：确认 syncUrl 指到站点根（如 https://work.qianqianquege.com），不要带 /api'
   if (r.status >= 500) return '服务器中转异常：稍后重试；持续失败找维护者看 PM2'
   if (r.code === 'timeout') return '推送超时：数据已落盘，网络恢复后执行 node scripts/ld.mjs push'
   if (r.error) return '网络不可达：数据已落盘，恢复后执行 node scripts/ld.mjs push'

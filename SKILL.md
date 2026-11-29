@@ -5,9 +5,10 @@ description: 使用已经在线的「千千工作台」平台，统一处理 Lis
 
 # 千千工作台 Workbench
 
-> 版本：2.7.1
+> 版本：2.7.2
 > 平台 Skill：一个入口覆盖 ListDeck 清单台、AcceptanceDeck 验收台与 DocDeck 文档台。
 > 以后新增子平台时，升级这个 Skill，不再为每个页面复制一套连接和协议。
+> 2.7.2：工作台域名迁移到 `https://work.qianqianquege.com`。脚本默认地址已换；老配置里的 `qianqianquege.com` 在读取时自动改写并写回，不用手改 `config.json`。
 > 2.7.1：清单台新增 `ld.mjs claim` —— 新电脑/新环境不用等人给令牌，服务器当场发一个频道和这个频道的专属写令牌；一台设备一套数据，同一 pageUrl 可在手机上看同一份。
 > 2.7.0：新增数据搬家 `scripts/portable.mjs`（export / import / verify / auto），图片上传后本机留副本，`connect` 推送成功后自动导一份；看到 zip 一律走 `import`，不许分析重建。
 > 2.6.3：文档台合并成一页（项目树 + 按项目分节的文档卡片 + 全局搜索），项目不再单独占一级地址，旧 `#/p/<项目名>` 自动重定向；搜索支持空格分词、命中正文、`?q=` 分享。
@@ -41,7 +42,7 @@ description: 使用已经在线的「千千工作台」平台，统一处理 Lis
 - 计划/展示快照由 `push` 或 `connect` 整份覆盖；服务器默认 600 秒没有新写入就清除。
 - 页面读取不续期；agent `pull` 也不续期；到期未取就丢失。
 - 没有 ack、没有 409、没有 WebSocket、没有字段级合并；重复推送就是整份覆盖。
-- 正式环境一律 `https://qianqianquege.com`；本地开发才用 `127.0.0.1` 或 `192.168.x.x`。
+- 正式环境一律 `https://work.qianqianquege.com`；本地开发才用 `127.0.0.1` 或 `192.168.x.x`。旧域名 `qianqianquege.com` 已不再提供工作台（404），脚本读到老配置会自动换成新域名。
 - 页面默认适配 PC、平板、手机；390px 宽度不得横向溢出，手机触控区不小于 44px。
 - 使用者只有两个：用户本人和 agent。不引入多人账号、团队、审批流、评审人分配。
 
@@ -108,7 +109,7 @@ node scripts/ld.mjs issue restore i_xxx       # 恢复
 ### 4.1 配置频道和令牌（只需一次）
 
 ```bash
-node scripts/ac.mjs config --base-url https://qianqianquege.com --channel <频道key> --sync-token <同步令牌> --review-token <回传令牌>
+node scripts/ac.mjs config --base-url https://work.qianqianquege.com --channel <频道key> --sync-token <同步令牌> --review-token <回传令牌>
 ```
 
 频道 key 是 6–40 位小写字母或数字。同一任务的多张验收单共用一个频道；并行任务各用独立频道，避免互相覆盖。
@@ -164,7 +165,7 @@ node scripts/connect.mjs acceptance
 ### 5.1 配置频道和令牌（只需一次）
 
 ```bash
-node scripts/dd.mjs config --base-url https://qianqianquege.com --channel <频道key> --sync-token <同步令牌>
+node scripts/dd.mjs config --base-url https://work.qianqianquege.com --channel <频道key> --sync-token <同步令牌>
 ```
 
 ### 5.2 写一篇文档并推送

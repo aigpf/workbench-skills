@@ -86,7 +86,7 @@ async function readJsonFile(file) {
 
 function endpoint(flags, docdeckCfg, acceptanceCfg, listdeckCfg) {
   return {
-    baseUrl: String(flags['base-url'] || docdeckCfg.baseUrl || acceptanceCfg.baseUrl || listdeckCfg.syncUrl || 'https://qianqianquege.com').replace(/\/+$/, ''),
+    baseUrl: String(flags['base-url'] || docdeckCfg.baseUrl || acceptanceCfg.baseUrl || listdeckCfg.syncUrl || 'https://work.qianqianquege.com').replace(/\/+$/, ''),
     channel: String(flags.channel || docdeckCfg.channel || acceptanceCfg.channel || listdeckCfg.channel || '').trim().toLowerCase(),
     syncToken: String(flags['sync-token'] || docdeckCfg.syncToken || acceptanceCfg.syncToken || listdeckCfg.syncToken || ''),
     reviewToken: String(flags['review-token'] || acceptanceCfg.reviewToken || '')

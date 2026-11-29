@@ -29,7 +29,7 @@
 | --- | --- | --- |
 | `HTTP 401` / `sync_token_invalid` | 令牌缺失或与服务器对不上 | 本机没配过令牌 → `claim` 自助领一个（新频道）；要沿用老频道 → `config --sync-token <那个频道原来的令牌>`，再重试任意写命令 |
 | `HTTP 429` / `claim_rate_limited` | 同一来源领频道太频繁 | 隔一段时间再 `claim`；不要把 `claim` 放进循环重试 |
-| `HTTP 404` | `syncUrl` 指错（指到了 `/api` 或别的路径） | `config --sync-url https://qianqianquege.com` |
+| `HTTP 404` | `syncUrl` 指错（指到了 `/api` 或别的路径） | `config --sync-url https://work.qianqianquege.com` |
 | 超时 / `ENOTFOUND` / `ECONNREFUSED` | 网络或服务器不可达 | 数据已落盘；恢复后 `push`。`doctor` 复测 |
 | `HTTP 5xx` | 服务器中转异常 | 稍后 `push`；持续失败让用户看 PM2 |
 | 推送成功但页面 60 秒后仍是旧数据 | 页面用的是旧 key / 缓存 | 核对 `pageUrl` 的 `?k=`；让用户 Ctrl+F5 |

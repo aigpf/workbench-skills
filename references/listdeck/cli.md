@@ -28,7 +28,7 @@
 
 | flag | 含义 |
 | --- | --- |
-| `--sync-url <url>` | 快照服务根地址，默认 `https://qianqianquege.com` |
+| `--sync-url <url>` | 快照服务根地址，默认 `https://work.qianqianquege.com` |
 | `--sync-token <token>` | 推送令牌：服务器 `SYNC_TOKEN` 同值，或本频道 `claim` 领到的专属令牌，二者取一 |
 | `--relay-url <url>` | 图片中转地址，默认跟 `syncUrl` 同域 |
 | `--relay-token <token>` | 图片中转令牌，一般留空 |

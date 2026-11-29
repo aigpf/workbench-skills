@@ -12,11 +12,16 @@ export const CONFIG_FILE = join(ROOT, 'config.json')
 
 const DEFAULTS = {
   channel: '',
-  syncUrl: 'https://qianqianquege.com',
+  syncUrl: 'https://work.qianqianquege.com',
   syncToken: '',
   relayUrl: '',
   relayToken: ''
 }
+
+// 2026-11-30 起工作台换到 work.qianqianquege.com；老配置里的旧域名自动改过来，
+// 域名后面的端口/路径原样保留。别的域名不动。
+const migrateHost = (url) =>
+  String(url || '').replace(/^(https?:\/\/)(www\.)?qianqianquege\.com(?=$|[:\/])/i, '$1work.qianqianquege.com')
 
 const randomKey = () => createHash('sha1').update(`${Date.now()}:${Math.random()}`).digest('hex').slice(0, 20)
 
@@ -35,21 +40,25 @@ export async function readConfig() {
     }
   }
   const cfg = { ...DEFAULTS, ...file }
+  const hostBefore = String(cfg.syncUrl || '')
   // 频道 key 第一次使用时生成并落盘：一台电脑一个抽屉，换机器就是另一份数据。
   // 临时用环境变量指定频道时不要落盘，避免把一个随机 key 写进配置。
   const envChannel = (process.env.LD_CHANNEL || '').trim()
   if (!cfg.channel && !envChannel) {
     cfg.channel = randomKey()
-    await writeConfig(cfg)
   }
   if (process.env.LD_CHANNEL) cfg.channel = envChannel
   if (process.env.LD_SYNC_URL) cfg.syncUrl = process.env.LD_SYNC_URL.trim()
   if (process.env.LD_SYNC_TOKEN) cfg.syncToken = process.env.LD_SYNC_TOKEN.trim()
   if (process.env.LD_RELAY_TOKEN) cfg.relayToken = process.env.LD_RELAY_TOKEN.trim()
   if (process.env.LD_RELAY_URL) cfg.relayUrl = process.env.LD_RELAY_URL.trim()
-  cfg.syncUrl = (cfg.syncUrl || '').replace(/\/+$/, '')
+  cfg.syncUrl = migrateHost(cfg.syncUrl || '').replace(/\/+$/, '')
   // 图片中转默认走同一个域名（nginx 的 /api/image 反代到 7002），本地开发可单独指 7002
-  cfg.relayUrl = (cfg.relayUrl || cfg.syncUrl).replace(/\/+$/, '')
+  cfg.relayUrl = migrateHost(cfg.relayUrl || cfg.syncUrl).replace(/\/+$/, '')
+  // 用环境变量临时指定频道/地址时一律不落盘，免得把临时值写进配置
+  const persist = !envChannel && !process.env.LD_SYNC_URL &&
+    (!file.channel || cfg.syncUrl !== hostBefore.replace(/\/+$/, ''))
+  if (persist) await writeConfig(cfg)
   return cfg
 }
 

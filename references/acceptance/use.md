@@ -18,7 +18,7 @@
 1. 配置频道与令牌（只需一次，之后会保存在本机）：
 
 ```bash
-node scripts/ac.mjs config --base-url https://qianqianquege.com --channel <频道key> --sync-token <同步令牌> --review-token <回传令牌>
+node scripts/ac.mjs config --base-url https://work.qianqianquege.com --channel <频道key> --sync-token <同步令牌> --review-token <回传令牌>
 ```
 
 `频道key` 是 6–40 位小写字母或数字；同一频道下的多张验收单会一起出现在页面。并行任务各用独立频道，避免互相覆盖；同一任务的多张验收单共用一个频道。不要把生产令牌写进 Skill 源文件或提交到公开仓库。

@@ -9,7 +9,7 @@
 ## 0. 对用户只讲三件事
 
 1. **页面在哪**：`status` 返回的 `pageUrl`，形如
-   `https://qianqianquege.com/listdeck/index.html?k=<key>#/projects`
+   `https://work.qianqianquege.com/listdeck/index.html?k=<key>#/projects`
    （`?k=` 必须在 `#` 前面，顺序反了打不开频道）。
 2. **用户什么都不用装**：把任务交给你，你更新；他在网页上看，60 秒自动刷新，不用 Ctrl+F5。
 3. **禁止在回答里出现**「安装 listdeck」「本地部署」「配置环境」「先新建一个清单」这类话。

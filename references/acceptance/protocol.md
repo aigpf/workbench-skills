@@ -1,6 +1,6 @@
 # 验收台中转协议
 
-服务是独立进程，默认端口 7003，路径前缀 `/api/acceptance/`。正式环境通过工作台反向代理到 `https://qianqianquege.com/api/acceptance/`。
+服务是独立进程，默认端口 7003，路径前缀 `/api/acceptance/`。正式环境通过工作台反向代理到 `https://work.qianqianquege.com/api/acceptance/`。
 
 ## 四个接口
 

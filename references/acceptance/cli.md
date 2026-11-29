@@ -7,7 +7,7 @@
 | 变量 | 作用 |
 | --- | --- |
 | `ACCEPTANCE_HOME` | 本机数据目录，默认 `~/.workbench/acceptance`；测试时建议指向沙盒目录 |
-| `ACCEPTANCE_BASE_URL` | 工作台地址，默认 `https://qianqianquege.com` |
+| `ACCEPTANCE_BASE_URL` | 工作台地址，默认 `https://work.qianqianquege.com` |
 | `ACCEPTANCE_CHANNEL` | 频道 key，6–40 位小写字母或数字 |
 | `ACCEPTANCE_SYNC_TOKEN` | 推送/拉取结果的令牌 |
 | `ACCEPTANCE_REVIEW_TOKEN` | 页面自动回传结论的令牌；会出现在页面链接的 `r=` 参数里 |
@@ -16,7 +16,7 @@
 配置文件在本机 `ACCEPTANCE_HOME/config.json`，命令参数优先于环境变量。并行任务各用独立频道；同一任务的多张验收单共用一个频道。
 
 ```bash
-node scripts/ac.mjs config --base-url https://qianqianquege.com --channel mychannel001 --sync-token <sync> --review-token <review>
+node scripts/ac.mjs config --base-url https://work.qianqianquege.com --channel mychannel001 --sync-token <sync> --review-token <review>
 node scripts/ac.mjs status
 node scripts/ac.mjs doctor
 ```

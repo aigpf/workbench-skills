@@ -11,7 +11,7 @@ export const paths = {
 }
 
 const DEFAULTS = {
-  baseUrl: process.env.DOCDECK_BASE_URL || 'https://qianqianquege.com',
+  baseUrl: process.env.DOCDECK_BASE_URL || 'https://work.qianqianquege.com',
   channel: process.env.DOCDECK_CHANNEL || '',
   syncToken: process.env.DOCDECK_SYNC_TOKEN || '',
   // 图片中转（7002）通常和文档台同域，靠 nginx 的 /api/image 反代
@@ -20,6 +20,10 @@ const DEFAULTS = {
 }
 
 const trimUrl = (value) => String(value || '').trim().replace(/\/+$/, '')
+
+// 2026-11-30 起工作台换到 work.qianqianquege.com；老配置里的旧域名自动改过来。
+const migrateHost = (url) =>
+  String(url || '').replace(/^(https?:\/\/)(www\.)?qianqianquege\.com(?=$|[:\/])/i, '$1work.qianqianquege.com')
 
 export async function ensureDirs() {
   await mkdir(paths.dir, { recursive: true })
@@ -35,14 +39,20 @@ export async function loadConfig() {
       file = {}
     }
   }
-  const baseUrl = trimUrl(file.baseUrl || DEFAULTS.baseUrl)
-  return {
+  const stored = trimUrl(file.baseUrl)
+  const baseUrl = migrateHost(stored || DEFAULTS.baseUrl)
+  const cfg = {
     baseUrl,
     channel: String(file.channel || DEFAULTS.channel || '').trim().toLowerCase(),
     syncToken: String(file.syncToken || DEFAULTS.syncToken || ''),
-    relayUrl: trimUrl(file.relayUrl || DEFAULTS.relayUrl || baseUrl),
+    relayUrl: migrateHost(trimUrl(file.relayUrl || '')) || baseUrl,
     relayToken: String(file.relayToken || DEFAULTS.relayToken || '')
   }
+  const storedRelay = trimUrl(file.relayUrl)
+  if ((stored && baseUrl !== stored) || (storedRelay && cfg.relayUrl !== storedRelay)) {
+    if (!process.env.DOCDECK_BASE_URL && !process.env.DOCDECK_RELAY_URL) await saveConfig(cfg)
+  }
+  return cfg
 }
 
 export async function saveConfig(config) {

@@ -11,7 +11,7 @@ export const paths = {
 }
 
 const DEFAULTS = {
-  baseUrl: process.env.ACCEPTANCE_BASE_URL || 'https://qianqianquege.com',
+  baseUrl: process.env.ACCEPTANCE_BASE_URL || 'https://work.qianqianquege.com',
   channel: process.env.ACCEPTANCE_CHANNEL || '',
   syncToken: process.env.ACCEPTANCE_SYNC_TOKEN || '',
   reviewToken: process.env.ACCEPTANCE_REVIEW_TOKEN || '',
@@ -19,6 +19,10 @@ const DEFAULTS = {
 }
 
 const trimUrl = (value) => String(value || '').trim().replace(/\/+$/, '')
+
+// 2026-11-30 起工作台换到 work.qianqianquege.com；老配置里的旧域名自动改过来。
+const migrateHost = (url) =>
+  String(url || '').replace(/^(https?:\/\/)(www\.)?qianqianquege\.com(?=$|[:\/])/i, '$1work.qianqianquege.com')
 
 export async function ensureDirs() {
   await mkdir(paths.dir, { recursive: true })
@@ -34,13 +38,18 @@ export async function loadConfig() {
       file = {}
     }
   }
-  return {
-    baseUrl: trimUrl(file.baseUrl || DEFAULTS.baseUrl),
+  const stored = trimUrl(file.baseUrl)
+  const baseUrl = migrateHost(stored || DEFAULTS.baseUrl)
+  const cfg = {
+    baseUrl,
     channel: String(file.channel || DEFAULTS.channel || '').trim().toLowerCase(),
     syncToken: String(file.syncToken || DEFAULTS.syncToken || ''),
     reviewToken: String(file.reviewToken || DEFAULTS.reviewToken || ''),
     relayToken: String(file.relayToken || DEFAULTS.relayToken || '')
   }
+  // 旧域名换新之后顺手写回，下次就不用再转
+  if (stored && baseUrl !== stored && !process.env.ACCEPTANCE_BASE_URL) await saveConfig(cfg)
+  return cfg
 }
 
 export async function saveConfig(config) {

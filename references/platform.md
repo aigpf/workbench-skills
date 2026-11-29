@@ -33,7 +33,7 @@
 
 ## 页面链接
 
-- 正式环境一律 `https://qianqianquege.com`；本地开发才允许 `http://127.0.0.1` 或 `192.168.x.x`。
+- 正式环境一律 `https://work.qianqianquege.com`；本地开发才允许 `http://127.0.0.1` 或 `192.168.x.x`。
 - 查询参数 `?k=` 必须放在 `#` 前面。
 - ListDeck：`/listdeck/index.html?k=<key>#/projects`
 - 验收台：`/acceptance/index.html?k=<key>&r=<reviewToken>#/plans`

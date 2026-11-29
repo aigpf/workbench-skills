@@ -55,8 +55,8 @@ This repository is a skill for AI agents: three online decks for task lists, acc
 
 ```bash
 node scripts/ld.mjs adopt --key <KEY> --token <SYNC_TOKEN>
-node scripts/ac.mjs config --base-url https://qianqianquege.com --channel <KEY> --sync-token <TOKEN> --review-token <REVIEW_TOKEN>
-node scripts/dd.mjs config --base-url https://qianqianquege.com --channel <KEY> --sync-token <TOKEN>
+node scripts/ac.mjs config --base-url https://work.qianqianquege.com --channel <KEY> --sync-token <TOKEN> --review-token <REVIEW_TOKEN>
+node scripts/dd.mjs config --base-url https://work.qianqianquege.com --channel <KEY> --sync-token <TOKEN>
 ```
 
 ### 数据与隐私
