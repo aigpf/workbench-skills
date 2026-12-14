@@ -20,6 +20,7 @@ import {
   statusText
 } from './lib/acceptance/data.mjs'
 import { pushData, pullReview, health } from './lib/acceptance/api.mjs'
+import { claimDevice } from './lib/acceptance/claim.mjs'
 import { uploadImage } from './lib/acceptance/image.mjs'
 
 function parseArgs(argv) {
@@ -138,6 +139,7 @@ function help() {
     usage: 'node scripts/ac.mjs <command> [args]',
     commands: {
       'config': '设置频道和令牌：--channel --sync-token --review-token --base-url --relay-token',
+      'claim': '[--name <设备名>] [--force] 新设备自助领频道 + 写令牌 + 回传令牌，并把本机计划推上去',
       'status': '查看本机数据、频道和页面链接',
       'doctor': '检查本机数据与服务器连通性',
       'plan add': '--title --source-task --agent --environment --summary',
@@ -196,6 +198,27 @@ async function main() {
     }
   }
 
+  if (command === 'claim') {
+    const got = await claimDevice(config, {
+      name: flag(flags, 'name'),
+      force: Boolean(flags.force)
+    })
+    if (!got.ok) {
+      const err = new Error(got.error?.message || '领取失败')
+      err.code = got.error?.code || 'claim_failed'
+      throw err
+    }
+    const push = got.skipped ? { status: 'skipped', reason: got.reason } : await maybePush(data, config, {}, true)
+    return {
+      ok: true,
+      channel: config.channel,
+      pageUrl: pageUrl(config),
+      tokens: { sync: mask(config.syncToken), review: mask(config.reviewToken) },
+      skipped: Boolean(got.skipped),
+      push
+    }
+  }
+
   if (command === 'status') {
     const summaries = data.plans.map((plan) => planSummary(plan, data))
     return {
@@ -218,6 +241,7 @@ async function main() {
     const checks = []
     checks.push({ name: 'data_file', ok: true, path: paths.data, plans: data.plans.length })
     checks.push({ name: 'channel', ok: /^[a-z0-9]{6,40}$/.test(config.channel || ''), value: config.channel || '' })
+    checks.push({ name: 'sync_token', ok: Boolean(config.syncToken), value: mask(config.syncToken) })
     checks.push({ name: 'review_token', ok: Boolean(config.reviewToken), value: mask(config.reviewToken) })
     if (config.channel) {
       try {

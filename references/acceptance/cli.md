@@ -16,12 +16,16 @@
 配置文件在本机 `ACCEPTANCE_HOME/config.json`，命令参数优先于环境变量。并行任务各用独立频道；同一任务的多张验收单共用一个频道。
 
 ```bash
+node scripts/ac.mjs claim --name "家里台式机"     # 新设备自助领：频道 + sync 令牌 + review 令牌，领完自动 push
 node scripts/ac.mjs config --base-url https://work.qianqianquege.com --channel mychannel001 --sync-token <sync> --review-token <review>
 node scripts/ac.mjs status
 node scripts/ac.mjs doctor
 ```
 
-`doctor` 会检查本机数据目录和服务器 `/health`；不要把它当作页面验收，页面验收由用户完成。
+- `claim` 不需要任何令牌：服务器当场发一个频道 key 和两张只对这个频道有效的令牌，写进本机 `config.json`；本机已有频道 key 时会带上它，尽量沿用同一条频道。本机已有令牌时返回 `skipped: true`，要换一套加 `--force`。
+- 用环境变量 `ACCEPTANCE_SYNC_TOKEN` 指定令牌时不覆盖它（返回 `token_from_env` 的错）。
+- 任何写命令遇到 `401` 会自动补领一次再重试，输出里不会因此报错；只有重试仍失败才算失败。
+- `doctor` 会检查本机数据目录、频道、两张令牌和服务器 `/health`；不要把它当作页面验收，页面验收由用户完成。
 
 ## 计划
 

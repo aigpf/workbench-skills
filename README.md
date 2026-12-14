@@ -51,12 +51,16 @@ This repository is a skill for AI agents: three online decks for task lists, acc
 
 ### 第一次用要做的两件事
 
-频道 key 和同步令牌由你提供，agent 只负责写进它自己的本机配置，不会自己造新频道把数据分叉：
+三台都能自助领：新设备直接 `claim`，服务器当场发一个频道 key 和只对这个频道有效的令牌，写进 agent 自己的本机配置；只有要接着用别人那台机器上原来的频道时，才手工填 key 和令牌：
 
 ```bash
-node scripts/ld.mjs adopt --key <KEY> --token <SYNC_TOKEN>
-node scripts/ac.mjs config --base-url https://work.qianqianquege.com --channel <KEY> --sync-token <TOKEN> --review-token <REVIEW_TOKEN>
-node scripts/dd.mjs config --base-url https://work.qianqianquege.com --channel <KEY> --sync-token <TOKEN>
+node scripts/ld.mjs claim --name "家里台式机"      # 清单台：领一个频道 + 专属写令牌
+node scripts/ac.mjs claim --name "家里台式机"      # 验收台：领频道 + 写令牌 + 页面回传令牌
+node scripts/dd.mjs claim --name "家里台式机"      # 文档台：领频道 + 专属写令牌
+
+node scripts/ld.mjs adopt --key <KEY> --token <SYNC_TOKEN>                            # 沿用已有清单频道
+node scripts/ac.mjs config --channel <KEY> --sync-token <TOKEN> --review-token <T>    # 沿用已有验收频道
+node scripts/dd.mjs config --channel <KEY> --sync-token <TOKEN>                       # 沿用已有文档频道
 ```
 
 ### 数据与隐私

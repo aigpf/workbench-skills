@@ -15,7 +15,13 @@
 
 在技能目录下执行。所有命令都输出 JSON。
 
-1. 配置频道与令牌（只需一次，之后会保存在本机）：
+1. 配置频道与令牌（只需一次，之后会保存在本机）。新设备直接自助领，不用找人要令牌：
+
+```bash
+node scripts/ac.mjs claim --name "家里台式机"
+```
+
+领到的是一个频道 key 加两张只对这个频道有效的令牌（写计划的 `sync`、页面回传结论的 `review`），返回的 `pageUrl` 里已经带好 `r=`。只有沿用别人给的频道时才手工填：
 
 ```bash
 node scripts/ac.mjs config --base-url https://work.qianqianquege.com --channel <频道key> --sync-token <同步令牌> --review-token <回传令牌>

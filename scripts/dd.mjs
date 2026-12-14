@@ -16,6 +16,7 @@ import {
   nowStamp
 } from './lib/docdeck/data.mjs'
 import { pushDocs, health } from './lib/docdeck/api.mjs'
+import { claimDevice } from './lib/docdeck/claim.mjs'
 import { relayLocalImages } from './lib/docdeck/image.mjs'
 
 function parseArgs(argv) {
@@ -87,6 +88,7 @@ function help() {
     usage: 'node scripts/dd.mjs <command> [args]',
     commands: {
       config: '设置频道和令牌：--channel --sync-token --base-url [--relay-url] [--relay-token]',
+      claim: '[--name <设备名>] [--force] 新设备自助领频道 + 写令牌，并把本机文档推上去',
       status: '本机文档数、频道、页面链接、服务器是否在线',
       page: '只输出页面链接 pageUrl',
       list: '列出本机文档（--kind op|req|doc、--project 名称过滤）',
@@ -135,6 +137,28 @@ async function main() {
       },
       pageUrl: pageUrl(saved),
       configPath: '~/.workbench/docdeck/config.json'
+    }
+  }
+
+  if (command === 'claim') {
+    const got = await claimDevice(config, {
+      name: flag(flags, 'name'),
+      force: Boolean(flags.force)
+    })
+    if (!got.ok) {
+      const err = new Error(got.error?.message || '领取失败')
+      err.code = got.error?.code || 'claim_failed'
+      throw err
+    }
+    const data = await readData()
+    const push = got.skipped ? { status: 'skipped', reason: got.reason } : await maybePush(data, config, {}, true)
+    return {
+      ok: true,
+      channel: config.channel,
+      pageUrl: pageUrl(config),
+      syncTokenSet: Boolean(config.syncToken),
+      skipped: Boolean(got.skipped),
+      push
     }
   }
 

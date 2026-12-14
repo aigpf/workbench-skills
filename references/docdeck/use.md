@@ -12,12 +12,22 @@
 
 ## 2. 初始化（只做一次）
 
+新设备、手上什么令牌都没有时，直接领：
+
+```bash
+node scripts/dd.mjs claim --name "家里台式机"
+```
+
+服务器发一个频道 key 和只对这个频道有效的写令牌，写进本机 `config.json`，顺手把本机文档推上去。**不要向用户要 SYNC_TOKEN。**
+
+用别人给的频道时才手工填：
+
 ```bash
 node scripts/dd.mjs config --base-url https://work.qianqianquege.com --channel <频道key> --sync-token <同步令牌>
 ```
 
 - 频道 key：6–40 位小写字母或数字。同一批文档共用一个频道。
-- 同步令牌只存在本机 `~/.workbench/docdeck/config.json` 和服务器环境变量。
+- 令牌只存在本机 `~/.workbench/docdeck/config.json`；任何写操作遇到 401 会自动补领一次再重试。
 - 本机数据在 `~/.workbench/docdeck/docs.json`，是唯一事实源。
 
 ## 3. 命令

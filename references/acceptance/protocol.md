@@ -2,17 +2,36 @@
 
 服务是独立进程，默认端口 7003，路径前缀 `/api/acceptance/`。正式环境通过工作台反向代理到 `https://work.qianqianquege.com/api/acceptance/`。
 
-## 四个接口
+## 五个接口
 
 | 方法 | 路径 | 用途 | 鉴权 |
 | --- | --- | --- | --- |
+| POST | `/api/acceptance/claim` | 新设备自助领频道 + 两张频道令牌 | 无（同一 IP 每小时限次） |
 | POST | `/api/acceptance/push?k=<channel>` | agent 推送计划，整份覆盖并续期 | `x-sync-token` |
 | GET | `/api/acceptance/snapshot?k=<channel>` | 页面读计划，不续期 | 无 |
 | POST | `/api/acceptance/review?k=<channel>` | 页面自动回传人工结果 | `x-review-token` |
 | GET | `/api/acceptance/review?k=<channel>` | agent 拉人工结果，不删除不续期 | `x-sync-token` |
-| GET | `/health` | 健康检查；带 `?k=` 可看该频道剩余计划/结果 | 无 |
+| GET | `/health`（或带前缀的 `/api/acceptance/health`） | 健康检查；带 `?k=` 可看该频道剩余计划/结果 | 无 |
 
 频道 key 只能是 6–40 位小写字母或数字，服务端会转小写并校验。所有 JSON 请求体上限 4 MB。
+
+## 自助领取
+
+```http
+POST /api/acceptance/claim
+Content-Type: application/json
+
+{"name": "家里台式机", "channel": "mychannel001"}
+```
+
+- `channel` 可选：带上且合法就沿用（三个台共用同一个频道 key 时用），不带就随机发一个 `ld` 开头的。
+- 一次发两张令牌，都只对这一条频道有效：`syncToken` 写计划/拉结果，`reviewToken` 放进页面链接的 `r=` 给验收人回传结论。两张不能互换使用。
+- 服务器注册表只存 sha256，`_claims.json` 放在临时目录里，超过 `MAX_CLAIMS`（默认 500）按最久未用淘汰。
+- 同一来源 IP 每小时最多 8 次，超了返回 429 `claim_rate_limited`。
+
+```json
+{"ok":true,"data":{"channel":"mychannel001","syncToken":"<64 hex>","reviewToken":"<64 hex>","pagePath":"/acceptance/index.html"}}
+```
 
 ## 推送计划
 
@@ -195,7 +214,8 @@ If-None-Match: "def456"
 
 ## 安全
 
-- 生产必须同时配置 `SYNC_TOKEN` 和 `REVIEW_TOKEN`。`SYNC_TOKEN` 为空时推送和拉取接口不鉴权；`REVIEW_TOKEN` 为空时回传接口关闭。
-- 回传 key 放在页面链接的 `r=` 参数里，等同于用户侧写权限；不要把只读链接和可编辑链接混发。
+- 生产建议同时配置 `SYNC_TOKEN` 和 `REVIEW_TOKEN` 作为保底全站令牌；`SYNC_TOKEN` 为空时推送和拉取接口不鉴权；`REVIEW_TOKEN` 为空时回传接口只认频道令牌。
+- 频道可以自助领取（`POST /api/acceptance/claim`），所以不必把全站令牌发给别人；领到的 `syncToken` 只对自己那条频道有效，`reviewToken` 只够改那条频道的验收结论。
+- 回传 key 放在页面链接的 `r=` 参数里，等同于该频道的人侧写权限；不要把只读链接和可编辑链接混发。
 - 不要把服务器临时目录、令牌、内部路径返回给用户。
 - 反向代理需保留 `X-Forwarded-For`，并且只走 HTTPS。
